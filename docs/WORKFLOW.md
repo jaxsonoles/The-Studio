@@ -30,23 +30,54 @@ authenticated yet:
 gh auth login
 ```
 
-### 2. Confirm the agents are visible
+### 2. Confirm the agents are registered
 
-In Claude Code, from the repo root:
+Every `.md` file in `.claude/agents/` is picked up automatically — there is
+nothing to install and no wizard to run. What the graph will actually execute is
+the frontmatter in those eight files, so read it directly:
+
+```powershell
+Get-ChildItem .claude/agents/*.md | ForEach-Object {
+  $fm = Get-Content $_.FullName -TotalCount 10
+  [pscustomobject]@{
+    agent = ($fm | Select-String '^name:').Line  -replace '^name:\s*', ''
+    model = ($fm | Select-String '^model:').Line -replace '^model:\s*', ''
+    tools = ($fm | Select-String '^tools:').Line -replace '^tools:\s*', ''
+  }
+} | Format-Table -AutoSize
+```
+
+All eight, and this exact assignment:
 
 ```
-/agents
+agent                model   tools
+-----                -----   -----
+fixer                inherit Read, Write, Edit, Bash
+implementer          inherit Read, Write, Edit, Bash, Grep, Glob
+issue-analyst        opus    Read, Grep, Glob, Bash
+publisher            haiku   Bash, Read
+reviewer-correctness opus    Read, Grep, Glob
+reviewer-security    fable   Read, Grep, Glob
+reviewer-tests       opus    Read, Grep, Glob
+spec-critic          fable   Read
 ```
 
-You should see all eight: `issue-analyst`, `spec-critic`, `implementer`,
-`reviewer-correctness`, `reviewer-security`, `reviewer-tests`, `fixer`,
-`publisher`.
+Two columns are worth reading rather than skimming.
 
-Check the model column while you are there. The judgment nodes are pinned
-(`opus` / `fable`) rather than inherited, so the graph does not quietly get
-weaker when you switch your session model. `implementer` and `fixer` stay on
-`inherit` — they track whatever you are running. `publisher` stays on `haiku`;
-it only runs `git` and `gh` and reports the output.
+**`model`.** The judgment nodes are pinned (`opus` / `fable`) rather than
+inherited, so the graph does not quietly get weaker when you switch your session
+model. `implementer` and `fixer` stay on `inherit` — they track whatever you are
+running. `publisher` stays on `haiku`; it only runs `git` and `gh` and reports
+the output.
+
+**`tools`.** This is the enforcement mechanism, not the prompts. The three
+reviewers hold `Read, Grep, Glob` and so cannot edit what they review;
+`reviewer-tests` has no `Bash` specifically so it can never claim it ran the
+suite. If a row here grows a tool, the guarantee in that row is gone.
+
+The `agent` column is the name the orchestrators invoke, and it is what has to
+match — a node whose `name:` drifts from what `spec` or `ship` calls fails at
+call time, mid-run.
 
 To change any of it: one line of frontmatter per agent file. The rationale for
 the current split — and specifically why the critic runs a different model than
