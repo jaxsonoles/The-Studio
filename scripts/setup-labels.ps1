@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     Idempotent. Safe to re-run: existing labels have their color and description
-    updated rather than erroring. Uses your existing `gh` auth — no API keys, no
+    updated rather than erroring. Uses your existing `gh` auth - no API keys, no
     secrets, no GitHub Actions.
 
     Labels are the graph's routing signals. See AGENTS.md for the state machine
@@ -18,10 +18,10 @@
     Print what would be created without calling gh.
 
 .EXAMPLE
-    pwsh -File scripts/setup-labels.ps1
+    powershell -File scripts/setup-labels.ps1
 
 .EXAMPLE
-    pwsh -File scripts/setup-labels.ps1 -Repo jaxsonoles/The-Studio
+    powershell -File scripts/setup-labels.ps1 -Repo jaxsonoles/The-Studio
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
@@ -57,21 +57,21 @@ Write-Host ""
 # --- the label set -----------------------------------------------------------
 
 $Labels = @(
-    # stage:* — exactly one at a time. The graph advances these.
+    # stage:* - exactly one at a time. The graph advances these.
     @{ Name = 'stage:needs-approval'; Color = 'FBCA04'; Description = 'Spec written and passed spec-critic. Waiting on you.' }
     @{ Name = 'stage:ready';          Color = '0E8A16'; Description = 'HUMAN-APPLIED ONLY. Approved to build. ship reads this.' }
     @{ Name = 'stage:implementing';   Color = '1D76DB'; Description = 'ship is building it.' }
     @{ Name = 'stage:in-review';      Color = '5319E7'; Description = 'Draft PR open. Waiting on you.' }
     @{ Name = 'stage:done';           Color = 'C5DEF5'; Description = 'Merged.' }
 
-    # halt signal — orthogonal to stage. Both orchestrators refuse to start on it.
+    # halt signal - orthogonal to stage. Both orchestrators refuse to start on it.
     @{ Name = 'needs:human';          Color = 'B60205'; Description = 'Graph halted. A human decision is required. Remove by hand.' }
 
-    # risk — blast radius
+    # risk - blast radius
     @{ Name = 'risk:low';             Color = 'BFD4F2'; Description = 'Contained change.' }
     @{ Name = 'risk:high';            Color = 'D93F0B'; Description = 'Touches auth, migrations, money, or deletes data.' }
 
-    # type — sets the commit prefix
+    # type - sets the commit prefix
     @{ Name = 'type:feature';         Color = 'A2EEEF'; Description = 'New capability. Commit prefix: feat' }
     @{ Name = 'type:bug';             Color = 'D73A4A'; Description = 'Something is broken. Commit prefix: fix' }
     @{ Name = 'type:chore';           Color = 'EDEDED'; Description = 'Maintenance, docs, tooling. Commit prefix: chore' }

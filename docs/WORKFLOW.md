@@ -20,7 +20,7 @@ two gates are the only places a human is required, and no agent can pass either.
 ### 1. Create the labels
 
 ```powershell
-pwsh -File scripts/setup-labels.ps1
+powershell -File scripts/setup-labels.ps1
 ```
 
 Idempotent — re-run it any time. It uses your existing `gh` auth. If `gh` is not
@@ -248,7 +248,7 @@ reading code, not from observing a run. Nodes say so explicitly; check for it.
 
 ```powershell
 # 0. from the repo root, one time
-pwsh -File scripts/setup-labels.ps1
+powershell -File scripts/setup-labels.ps1
 
 # 1. a small, real issue
 gh issue create --title "Add a --version flag to setup-labels.ps1" --body "No way to tell which version of the script is running when debugging a bad label state."
@@ -273,6 +273,61 @@ gh issue edit 1 --add-label "stage:done" --remove-label "stage:in-review"
 To watch a gate fire, try an issue you know is too big — "rewrite the reports
 module" — and confirm `ship` stops at the size gate with a proposed split
 instead of opening a 900-line PR.
+
+---
+
+## Using this in other projects
+
+Two commands: one per machine, one per repo.
+
+### Once per machine
+
+```powershell
+powershell -File scripts/install-global.ps1
+```
+
+Copies the eight nodes to `~/.claude/agents/` and both orchestrators to
+`~/.claude/skills/`, where Claude Code loads them in every project. Re-run it
+to upgrade an existing install; it is idempotent.
+
+**The ship orchestrator installs as `ship-graph`, not `ship`.** gstack already
+owns `~/.claude/skills/ship`, and installing over it would break `/ship`
+everywhere else. The installer refuses that path and leaves it byte-identical.
+Inside this repo nothing changes — the project-level `ship` still wins here.
+
+### Once per repo
+
+```powershell
+cd <the other project>
+& ~/.claude/studio/studio-init.ps1
+```
+
+Installing the agents is **not** enough on its own. Six of the eight nodes read
+repo files at runtime — `issue-analyst` and `implementer` read `AGENTS.md`, all
+three reviewers read `REVIEW.md`, and the state schema lives in
+`docs/GRAPH.md`. Without them the nodes do not fail; they run without the
+conventions, which is worse, because the run still looks successful.
+
+`studio-init` writes those three files, gitignores `.claude/state/`, and creates
+the label set. It keeps any file that already exists unless you pass `-Force`.
+
+Then fill in two things by hand before the first run — the **Test command**
+section in `AGENTS.md`, and the trust boundaries in `REVIEW.md`. Both ship as
+scaffolds, and the nodes read them literally.
+
+After that the loop is identical, with one name changed:
+
+```
+spec <issue>          ->  ship-graph <issue>
+```
+
+### What each repo needs
+
+| Requirement | Why |
+|---|---|
+| A GitHub remote | The graph is issue-driven; `studio-init` refuses without one |
+| `gh` authenticated | Every GitHub call runs under your own auth |
+| Windows PowerShell 5.1+ | Scripts are `.ps1`. Use `powershell`, not `pwsh` — PowerShell 7 is not installed on this machine |
 
 ---
 
