@@ -73,6 +73,15 @@ Repo-specific things `reviewer-correctness` should check.
 - **`gh` exit codes.** A `gh` command that fails must not be treated as success.
   In PowerShell, check `$LASTEXITCODE` for native executables — `$?` is
   unreliable for them.
+- **`.ps1` files must be pure ASCII.** Windows PowerShell 5.1 reads a script
+  without a BOM using the system codepage, not UTF-8. A UTF-8 em dash decodes to
+  `â€"` under CP1252, and that last byte is a smart quote — inside a string it
+  terminates it early and the file stops parsing. A non-ASCII character in a
+  `.ps1` is a Blocking finding. Markdown is unaffected; this applies to scripts
+  only.
+- **`pwsh` does not exist here.** PowerShell 7 is not installed. Scripts must be
+  invoked as `powershell -File <path>`, and `-File` does **not** expand `~` —
+  use the call operator (`& ~/path/to.ps1`) for a home-relative path.
 
 ---
 

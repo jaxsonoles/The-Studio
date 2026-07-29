@@ -55,7 +55,7 @@ issue comment the graph left, decide, remove the label by hand.
 | `risk:low` / `risk:high` | Blast radius. `risk:high` = touches auth, data migration, money, or deletes data. |
 | `type:feature` / `type:bug` / `type:chore` | Sets the commit prefix: `feat` / `fix` / `chore`. |
 
-Create them once: `pwsh -File scripts/setup-labels.ps1`
+Create them once: `powershell -File scripts/setup-labels.ps1`
 
 ---
 
