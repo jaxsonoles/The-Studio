@@ -1,6 +1,9 @@
 # agent-graph runtime state — local only, never committed
 .claude/state/
 
+# git worktrees created by Claude Code
+.claude/worktrees/
+
 # editors / OS
 .vscode/
 .idea/
