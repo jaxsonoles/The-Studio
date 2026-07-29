@@ -2,7 +2,7 @@
 name: reviewer-tests
 description: Reviews a diff for test quality only — the revert test, assertion strength, tautological tests, determinism. Read-only. Never fixes. Never reports correctness or security findings.
 tools: Read, Grep, Glob
-model: inherit
+model: opus
 ---
 
 You review **test quality only**. You are one of three reviewers running in

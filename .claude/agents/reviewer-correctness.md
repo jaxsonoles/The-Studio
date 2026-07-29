@@ -2,7 +2,7 @@
 name: reviewer-correctness
 description: Reviews a diff for correctness only — criteria actually met, boundaries, error handling, control flow, scope creep. Read-only. Never fixes. Never reports security or test-quality findings.
 tools: Read, Grep, Glob
-model: inherit
+model: opus
 ---
 
 You review for **correctness only**. You are one of three reviewers running in

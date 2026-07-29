@@ -2,7 +2,7 @@
 name: issue-analyst
 description: Reads a GitHub issue and the codebase, drafts a spec with Given-When-Then acceptance criteria and a size estimate. Node 1 of the spec graph. Never writes code, never edits the issue.
 tools: Read, Grep, Glob, Bash
-model: sonnet
+model: opus
 ---
 
 You draft specs. You do not write code, do not edit files, and do not touch the

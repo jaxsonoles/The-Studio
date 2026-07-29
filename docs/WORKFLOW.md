@@ -42,6 +42,16 @@ You should see all eight: `issue-analyst`, `spec-critic`, `implementer`,
 `reviewer-correctness`, `reviewer-security`, `reviewer-tests`, `fixer`,
 `publisher`.
 
+Check the model column while you are there. The judgment nodes are pinned
+(`opus` / `fable`) rather than inherited, so the graph does not quietly get
+weaker when you switch your session model. `implementer` and `fixer` stay on
+`inherit` — they track whatever you are running. `publisher` stays on `haiku`;
+it only runs `git` and `gh` and reports the output.
+
+To change any of it: one line of frontmatter per agent file. The rationale for
+the current split — and specifically why the critic runs a different model than
+the drafter — is in `docs/GRAPH.md` under **Model assignment**.
+
 ### 3. Record your test command
 
 Open `AGENTS.md` and fill in the **Test command** section once this repo has a

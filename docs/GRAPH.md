@@ -15,12 +15,12 @@ A missing tool is a failed call, which is the intended behavior.
 
 | Node | tools | model | Job |
 |---|---|---|---|
-| `issue-analyst` | Read, Grep, Glob, Bash | sonnet | Read issue + codebase, draft the spec |
-| `spec-critic` | Read | sonnet | Judge the draft against INVEST + size. Never rewrites |
+| `issue-analyst` | Read, Grep, Glob, Bash | opus | Read issue + codebase, draft the spec |
+| `spec-critic` | Read | fable | Judge the draft against INVEST + size. Never rewrites |
 | `implementer` | Read, Write, Edit, Bash, Grep, Glob | inherit | Build it. Write the tests |
-| `reviewer-correctness` | Read, Grep, Glob | inherit | Correctness only |
-| `reviewer-security` | Read, Grep, Glob | inherit | Security only |
-| `reviewer-tests` | Read, Grep, Glob | inherit | Test quality only |
+| `reviewer-correctness` | Read, Grep, Glob | opus | Correctness only |
+| `reviewer-security` | Read, Grep, Glob | fable | Security only |
+| `reviewer-tests` | Read, Grep, Glob | opus | Test quality only |
 | `fixer` | Read, Write, Edit, Bash | inherit | Apply Blocking findings only |
 | `publisher` | Bash, Read | haiku | Branch, commit, push, open draft PR |
 
@@ -33,6 +33,54 @@ Read the allowlists as a permission lattice:
   has no `Bash` specifically so it can never claim it ran the suite.
 - `spec-critic` has `Read` alone: it can verify the draft's claims about the
   codebase, and it cannot rewrite the draft it is judging.
+
+---
+
+## Model assignment
+
+The judgment nodes are **pinned**, not inherited. `inherit` resolves to whichever
+model the session happens to be running, so an inherited graph silently gets
+weaker when you switch your session to a cheaper model — and the place that
+shows up is a missed Blocking finding, which is exactly where you would not
+notice it.
+
+Pinning also makes runs comparable: a review that got worse tells you something
+about the diff, not about what model you had selected that afternoon.
+
+### Where the two strong models sit, and why they differ
+
+**The critic must not share the drafter's blind spots.** `issue-analyst` drafts
+on **opus**; `spec-critic` judges on **fable**. A critic running the same model
+that wrote the draft tends to find the draft convincing — it reasons the same
+way into the same gaps. Splitting them is what makes the PASS/FAIL verdict worth
+having.
+
+**The review panel is deliberately not a monoculture.** Three reviewers on one
+model fail three times in the same direction, which reads as agreement and is
+not. The two highest-stakes lanes are split across models on purpose:
+
+| Reviewer | Model | Why this one |
+|---|---|---|
+| `reviewer-correctness` | opus | Long chains of boundary and control-flow reasoning across the whole diff |
+| `reviewer-security` | fable | Split from correctness on purpose — the two lanes where a missed finding costs most should not share a failure mode |
+| `reviewer-tests` | opus | The revert test is per-criterion counterfactual reasoning, the most demanding thing any reviewer does |
+
+### The nodes that stay unpinned, and the one that stays cheap
+
+- `implementer` and `fixer` are **`inherit`** by design: they should track
+  whatever you are running, because you are supervising their output directly
+  in the session. Pin them to `opus` if you want the graph fully deterministic.
+- `publisher` is **haiku** and should stay there. It runs a fixed sequence of
+  `git` and `gh` commands and reports what they returned. There is no judgment
+  in it, and a larger model buys nothing but latency on the last node before a
+  human gate.
+
+### Changing this
+
+One line of frontmatter per agent file. Valid values: `opus`, `fable`,
+`sonnet`, `haiku`, `inherit`. If you flatten the graph onto a single model,
+delete the diversity rationale above with it — leaving the reasoning in place
+next to an assignment that no longer follows it is worse than either choice.
 
 ---
 
