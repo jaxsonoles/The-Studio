@@ -1,0 +1,8 @@
+# agent-graph runtime state — local only, never committed
+.claude/state/
+
+# editors / OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
