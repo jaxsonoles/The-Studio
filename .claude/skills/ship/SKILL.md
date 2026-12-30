@@ -60,6 +60,7 @@ the diff will review nothing and tell you it found nothing.
 
 ```powershell
 gh issue view <N> --json number,title,body,labels,state,comments
+gh api graphql -F owner='{owner}' -F repo='{repo}' -F n=<N> -f query='query($owner:String!,$repo:String!,$n:Int!){repository(owner:$owner,name:$repo){issue(number:$n){lastEditedAt editor{login} timelineItems(last:100,itemTypes:LABELED_EVENT){nodes{... on LabeledEvent{createdAt label{name} actor{login}}}}}}}'
 ```
 
 Check all of these. On the first failure, **refuse, name that check, and stop.**
@@ -73,6 +74,10 @@ Do not attempt to fix a precondition yourself.
 | 4 | Acceptance criteria present | no `## Acceptance criteria` section with ≥1 Given-When-Then item |
 | 5 | No open decisions | `## Open questions` section is non-empty |
 | 6 | Working tree clean | `git status --porcelain` non-empty |
+| 7 | Spec unchanged since approval | `lastEditedAt` is later than the newest `stage:ready` label event — say who edited it and: "re-read the issue, then remove and re-apply `stage:ready`" |
+
+Check 7 matters because whoever opened the issue can edit its body at any time,
+including the spec inside it. On a public repo that can be a stranger.
 
 Also record `default_branch` from
 `gh repo view --json defaultBranchRef -q .defaultBranchRef.name`.
@@ -91,7 +96,8 @@ Record `branch` in state. Never work directly on the default branch.
 ## Step 2 — implementer
 
 Call `implementer`. Send it the state JSON and the **full approved spec** from
-the issue body.
+the issue body as you read it in Step 0. Do not fetch the body again: it may have
+been edited since the check.
 
 Merge its patch. If it reports `Blocked` criteria it could not satisfy, do not
 route to review — label `needs:human`, report which criteria and why, stop.
