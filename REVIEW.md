@@ -66,7 +66,7 @@ Repo-specific things `reviewer-correctness` should check.
 - **PowerShell only.** Scripts are `.ps1`. A `.sh` file or a bash-ism in a
   script is a Blocking finding — this repo is Windows-first.
 - **Windows paths.** Backslashes, drive letters, and spaces in paths
-  (`C:\The-Studio`) must survive quoting. `C:\Users\Jaxson Oles\` has a space in
+  (`C:\The-Studio`) must survive quoting. `C:\Users\First Last\` has a space in
   it — unquoted path handling breaks there specifically.
 - **CRLF.** Git converts line endings on this machine. Anything asserting on
   exact file bytes or line-ending-sensitive output needs to account for it.
